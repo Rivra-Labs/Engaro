@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRightIcon, ArrowUpRightIcon, HandshakeIcon } from "lucide-react";
 import { initials } from "@/lib/format";
 import { externalUrl } from "@/lib/url";
 import { sponsorAnchor } from "@/lib/site";
@@ -21,19 +22,19 @@ export function SponsorsPage({ title, description, groups, cta }: SponsorsPagePr
   const sponsors = groups.flatMap((g) => g.sponsors);
   return (
     <div className={`bg-(--color-background) ${font}`}>
-      {/* Móvil: título, fichas, invitación. lg: título e invitación en una fila y las fichas debajo a 3 columnas. */}
-      <div className="mx-auto grid w-full max-w-[1120px] grid-cols-1 px-5 pt-12 pb-12 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-x-12 lg:px-8 lg:pt-16">
-        <header className="text-center lg:col-start-1 lg:row-start-1 lg:text-left">
-          <h1 className={`text-[32px] leading-tight font-semibold tracking-[-0.02em] text-(--color-text) lg:text-[40px] ${font}`}>{title}</h1>
-          <p className="mt-3 text-base leading-normal text-(--color-text-muted)">{description}</p>
+      <div className="mx-auto w-full max-w-[1200px] px-5 pt-8 pb-12 md:px-8 lg:pt-12 lg:pb-16">
+        <header className="border-b border-(--color-border) pb-6 md:pb-8">
+          <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-(--color-link) uppercase">Marcas que nos acompañan</p>
+          <h1 className={`max-w-[800px] text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.08] font-medium tracking-[-0.035em] text-balance text-(--color-text) [overflow-wrap:anywhere] ${font}`}>{title}</h1>
+          <p className="mt-4 max-w-[600px] text-base leading-relaxed text-(--color-text-muted)">{description}</p>
         </header>
 
         {sponsors.length === 0 ? (
-          <p className="mt-10 text-center text-base text-(--color-text-muted) lg:col-span-2 lg:row-start-2">Pronto conocerás a quienes nos acompañan.</p>
+          <p className="mt-6 rounded-2xl border border-(--color-border) bg-(--color-surface) p-6 text-base leading-relaxed text-(--color-text-muted)">Pronto conocerás a quienes nos acompañan.</p>
         ) : (
-          <ul aria-label="Patrocinadores" className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:col-span-2 lg:row-start-2 lg:grid-cols-3">
+          <ul aria-label="Patrocinadores" className="mt-6 grid grid-cols-2 gap-3 md:mt-8 md:grid-cols-3 md:gap-5">
             {sponsors.map((s) => (
-              <li key={s.id} id={sponsorAnchor(s.id)}>
+              <li key={s.id} id={sponsorAnchor(s.id)} className="min-w-0 scroll-mt-28">
                 <SponsorCard sponsor={s} />
               </li>
             ))}
@@ -42,19 +43,21 @@ export function SponsorsPage({ title, description, groups, cta }: SponsorsPagePr
 
         <section
           aria-labelledby="cta-patrocinio"
-          className="mt-12 border-t border-(--color-border) py-8 text-center lg:col-start-2 lg:row-start-1 lg:mt-0 lg:flex lg:items-center lg:gap-6 lg:rounded-2xl lg:border lg:bg-(--color-surface) lg:px-6 lg:py-5 lg:text-left"
+          className="surface-dark mt-8 flex min-w-0 flex-col items-start gap-5 rounded-3xl bg-petroleum p-6 text-white md:mt-10 md:flex-row md:items-center md:justify-between md:p-9"
         >
-          <div>
-            <h2 id="cta-patrocinio" className={`text-[22px] leading-tight font-semibold tracking-normal text-(--color-text) lg:text-lg ${font}`}>
+          <div className="min-w-0 max-w-xl [overflow-wrap:anywhere]">
+            <HandshakeIcon aria-hidden className="mb-4 size-7 text-turquoise-bright" />
+            <h2 id="cta-patrocinio" className={`text-2xl leading-tight font-semibold tracking-tight text-balance md:text-3xl ${font}`}>
               {cta.title}
             </h2>
-            <p className="mt-2 text-base leading-normal text-(--color-text-muted) lg:mt-1 lg:text-sm">{cta.description}</p>
+            <p className="mt-3 text-base leading-relaxed text-white/85">{cta.description}</p>
           </div>
           <Link
             href={cta.href}
-            className="mt-5 inline-flex min-h-11 shrink-0 items-center rounded-full bg-(--color-primary) px-6 text-sm font-medium text-(--color-on-primary) hover:bg-(--color-primary-hover) active:bg-(--color-primary-active) lg:mt-0"
+            className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-3 rounded-full bg-white px-5 py-3 text-center text-base font-semibold text-petroleum transition-colors hover:bg-(--color-highlight) motion-reduce:transition-none md:w-auto"
           >
-            {cta.label}
+            <span className="min-w-0 [overflow-wrap:anywhere]">{cta.label}</span>
+            <ArrowRightIcon aria-hidden className="size-4 shrink-0" />
           </Link>
         </section>
       </div>
@@ -65,8 +68,8 @@ export function SponsorsPage({ title, description, groups, cta }: SponsorsPagePr
 function SponsorCard({ sponsor: s }: { sponsor: Sponsor }) {
   const url = externalUrl(s.url);
   return (
-    <article className="flex h-full flex-col items-center rounded-lg border border-(--color-border) bg-(--color-surface) p-6 text-center">
-      <div className="flex h-24 w-full items-center justify-center">
+    <article className="flex h-full min-w-0 flex-col rounded-2xl border border-(--color-border) bg-(--color-surface) p-3 sm:p-5">
+      <div className="flex h-20 w-full min-w-0 items-center justify-center border-b border-(--color-border) pb-3 sm:h-28 sm:pb-4">
         {s.logo ? (
           // Decorativo: el nombre está justo debajo. Sin recorte: el logo cabe en el área conservando proporción.
           <Image
@@ -74,8 +77,8 @@ function SponsorCard({ sponsor: s }: { sponsor: Sponsor }) {
             alt=""
             width={s.logo.width}
             height={s.logo.height}
-            sizes="200px"
-            className="h-auto max-h-full w-auto max-w-[200px] object-contain"
+            sizes="(min-width: 1024px) 220px, (min-width: 768px) 25vw, 40vw"
+            className="h-auto max-h-full w-auto max-w-full object-contain"
           />
         ) : (
           // Sin logo: monograma, para no repetir el nombre completo justo encima del h3.
@@ -84,16 +87,17 @@ function SponsorCard({ sponsor: s }: { sponsor: Sponsor }) {
           </span>
         )}
       </div>
-      <h3 className={`mt-4 text-lg leading-snug font-semibold tracking-normal text-(--color-text) ${font}`}>{s.name}</h3>
-      <p className="mt-2 text-[15px] leading-normal text-(--color-text-muted)">{s.description}</p>
+      <h2 className={`mt-3 text-base leading-snug font-semibold tracking-normal text-(--color-text) [overflow-wrap:anywhere] sm:mt-4 sm:text-lg ${font}`}>{s.name}</h2>
+      <p className="mt-2 text-[13px] leading-relaxed text-(--color-text-muted) [overflow-wrap:anywhere] sm:text-sm">{s.description}</p>
       {url && (
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-auto inline-flex min-h-11 items-center pt-3 text-sm text-(--color-link) underline underline-offset-[0.2em] hover:text-(--color-link-hover)"
+          className="mt-auto inline-flex min-h-11 items-center justify-between gap-2 pt-3 text-xs font-semibold text-(--color-link) hover:text-(--color-link-hover) hover:underline hover:underline-offset-[0.2em] sm:text-sm"
         >
-          Visitar sitio web
+          Visitar sitio
+          <ArrowUpRightIcon aria-hidden className="size-4 shrink-0" />
           <span className="sr-only"> de {s.name} (se abre en una pestaña nueva)</span>
         </a>
       )}

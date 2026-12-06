@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
+import { ArrowRightIcon, CheckIcon, InfoIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FieldRenderer, fieldDomId } from "@/components/join/field-renderer";
 import { firstError, isVisible, payload, validateField, validateStep, visibleFields } from "@/lib/join/validate";
@@ -24,9 +25,9 @@ const demoSubmit = createDemoAdapter({
   result: () => (new URLSearchParams(window.location.search).get("demo") === "error" ? "error" : "success"),
 });
 const primaryBtn =
-  "inline-flex min-h-11 items-center justify-center rounded-full bg-(--color-primary) px-6 text-sm font-medium text-(--color-on-primary) transition-colors duration-150 hover:bg-(--color-primary-hover) active:bg-(--color-primary-active) disabled:cursor-wait disabled:bg-(--color-primary-active) motion-reduce:transition-none";
+  "inline-flex min-h-12 min-w-0 flex-1 items-center justify-center gap-3 rounded-full bg-(--color-primary-hover) px-5 py-3 text-base font-semibold text-(--color-on-primary) transition-colors duration-150 hover:bg-(--color-primary-active) active:bg-(--color-primary-active) disabled:cursor-wait disabled:bg-(--color-primary-active) motion-reduce:transition-none sm:flex-none sm:min-w-40";
 const secondaryBtn =
-  "inline-flex min-h-11 items-center justify-center rounded-full border border-(--color-control-border) bg-(--color-surface) px-6 text-sm font-medium text-(--color-text) transition-colors duration-150 hover:bg-(--color-highlight) motion-reduce:transition-none";
+  "inline-flex min-h-12 items-center justify-center rounded-full border border-(--color-control-border) bg-(--color-surface) px-5 py-3 text-base font-medium text-(--color-text) transition-colors duration-150 hover:bg-(--color-highlight) disabled:cursor-wait motion-reduce:transition-none";
 const textBtn = "min-h-11 text-sm font-medium text-(--color-link) underline underline-offset-[0.2em] hover:text-(--color-link-hover)";
 
 /** Prueba breve por pasos construida desde el esquema. Las respuestas viven solo en memoria durante la visita. */
@@ -101,17 +102,21 @@ export function JoinWizard({ schema, title, description, submit = demoSubmit, an
   }
 
   return (
-    <section id={anchorId} aria-labelledby="solicitud-titulo" className={`scroll-mt-28 ${font}`}>
-      <div ref={root} className="mx-auto w-full max-w-[720px] rounded-3xl border border-(--color-border) bg-(--color-surface) p-6 lg:p-8">
+    <section id={anchorId} aria-labelledby="solicitud-titulo" className={`min-w-0 scroll-mt-28 ${font}`}>
+      <div ref={root} className="w-full min-w-0 rounded-3xl border border-(--color-border) border-t-4 border-t-(--color-primary) bg-(--color-surface) p-5 shadow-sm sm:p-7 lg:p-8">
+        <p className="mb-3 text-xs font-semibold tracking-[0.14em] text-(--color-link) uppercase">Tu próximo paso</p>
         <h2 id="solicitud-titulo" className={`text-2xl leading-tight font-medium tracking-[-0.02em] text-(--color-text) lg:text-3xl ${font}`}>
           {title}
         </h2>
         {description && <p className="mt-2 text-base leading-relaxed text-(--color-text-muted)">{description}</p>}
         {/* Un solo aviso, antes de empezar; no se repite en cada pregunta. */}
         {(isDemo || schema.provisional) && (
-          <div className="mt-4 rounded-[10px] bg-(--color-highlight) px-4 py-3 text-(--color-text)">
+          <div className="mt-5 flex items-start gap-3 rounded-xl bg-(--color-highlight) px-4 py-3 text-(--color-text)">
+            <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0 text-(--color-link)" />
+            <div>
             {isDemo && <p className="text-sm font-semibold">Esta es una demostración; no se enviarán tus datos.</p>}
             {schema.provisional && <p className="text-sm text-(--color-text-muted)">Las preguntas son provisionales hasta que el club las defina.</p>}
+            </div>
           </div>
         )}
 
@@ -150,10 +155,20 @@ export function JoinWizard({ schema, title, description, submit = demoSubmit, an
               else next();
             }}
           >
-            <p className="text-sm font-medium text-(--color-text-muted)">
+            <p aria-live="polite" className="text-sm font-medium text-(--color-text-muted)">
               Paso {step + 1} de {total}
             </p>
             <progress value={step + 1} max={total} aria-label={`Paso ${step + 1} de ${total}: ${current.title}`} className="mt-2 h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-(--color-primary) [&::-webkit-progress-bar]:bg-(--color-highlight) [&::-webkit-progress-value]:bg-(--color-primary)" />
+            <ol aria-label="Etapas de tu solicitud" className="mt-3 grid gap-2" style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}>
+              {schema.steps.map((s, i) => (
+                <li key={s.id} aria-current={i === step ? "step" : undefined} className={cn("min-w-0 text-center text-xs leading-4", i === step ? "font-semibold text-(--color-link)" : "text-(--color-text-muted)")}>
+                  <span className={cn("mx-auto mb-1 flex size-6 items-center justify-center rounded-full", i <= step ? "bg-(--color-highlight) text-(--color-link)" : "bg-(--color-background)")}>
+                    {i < step ? <><CheckIcon aria-hidden className="size-3.5" /><span className="sr-only">Completado: </span></> : i + 1}
+                  </span>
+                  {s.title}
+                </li>
+              ))}
+            </ol>
             <h3 id="paso-titulo" tabIndex={-1} className={`mt-5 text-xl font-medium tracking-normal text-(--color-text) ${font}`}>
               {current.title}
             </h3>
@@ -218,16 +233,17 @@ export function JoinWizard({ schema, title, description, submit = demoSubmit, an
               </p>
             )}
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-7 flex items-center justify-between gap-3 border-t border-(--color-border) pt-5">
               {step > 0 ? (
                 <button type="button" className={secondaryBtn} onClick={() => goTo(step - 1)} disabled={status === "sending"}>
                   Atrás
                 </button>
               ) : (
-                <span />
+                <span className="hidden sm:block" />
               )}
               <button type="submit" className={primaryBtn} disabled={status === "sending"}>
                 {current.kind !== "review" ? "Continuar" : status === "sending" ? "Enviando…" : status === "error" ? "Reintentar" : "Enviar solicitud"}
+                {current.kind !== "review" && <ArrowRightIcon aria-hidden className="size-4 shrink-0" />}
               </button>
             </div>
           </form>
@@ -265,7 +281,7 @@ function Review({ schema, answers, onEdit }: { schema: FormSchema; answers: Answ
                 return (
                   <div key={f.id}>
                     <dt className="text-[13px] text-(--color-text-muted)">{f.label}</dt>
-                    <dd className={cn("text-sm", has ? "text-(--color-text)" : "text-(--color-text-muted) italic")}>
+                    <dd className={cn("text-sm [overflow-wrap:anywhere]", has ? "text-(--color-text)" : "text-(--color-text-muted) italic")}>
                       {has ? label(f, v!) : "Sin respuesta"}
                       {has && validateField(f, answers) && <span className="font-medium text-(--color-error) not-italic"> · {validateField(f, answers)}</span>}
                     </dd>

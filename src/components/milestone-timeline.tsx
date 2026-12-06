@@ -40,15 +40,15 @@ export function MilestoneTimeline({ eyebrow, title, milestones }: { eyebrow: str
   };
 
   return (
-    <section aria-labelledby={`${id}-t`} className="bg-card py-12 sm:py-20">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
-        <p className="text-sm font-semibold tracking-[0.2em] text-gold-text uppercase">{eyebrow}</p>
-        <h2 id={`${id}-t`} className="mt-3 text-4xl text-petroleum sm:text-6xl">
+    <section aria-labelledby={`${id}-t`} className="bg-card py-10 [font-family:ui-sans-serif,system-ui,sans-serif] md:py-16">
+      <div className="mx-auto w-full max-w-[1200px] px-5 md:px-8">
+        <p className="text-xs font-semibold tracking-[0.16em] text-link uppercase">{eyebrow}</p>
+        <h2 id={`${id}-t`} className="mt-2 text-3xl font-semibold tracking-tight text-petroleum [font-family:inherit] md:text-4xl">
           {title}
         </h2>
 
-        <div ref={rule} className="relative -mx-4 mt-8 overflow-x-auto px-4 sm:mx-0 sm:px-0 [scrollbar-width:none]">
-          <div role="tablist" aria-label="Años" onKeyDown={onKeyDown} className="relative flex min-w-max border-b-2 border-border sm:min-w-0">
+        <div ref={rule} className="relative mt-5 overflow-x-auto p-1 [scrollbar-width:thin]">
+          <div role="tablist" aria-label="Años" onKeyDown={onKeyDown} className="relative flex min-w-0 gap-1 rounded-xl bg-background p-1">
             {milestones.map((m, i) => (
               <button
                 key={m.year}
@@ -62,46 +62,41 @@ export function MilestoneTimeline({ eyebrow, title, milestones }: { eyebrow: str
                 tabIndex={i === active ? 0 : -1}
                 onClick={() => select(i)}
                 className={cn(
-                  "group relative flex min-h-14 min-w-20 flex-1 flex-col items-center justify-end pb-3 font-heading text-2xl tracking-wide transition-colors duration-300 motion-reduce:transition-none sm:text-3xl",
-                  i === active ? "text-petroleum" : "text-muted-foreground hover:text-foreground",
+                  "relative flex min-h-11 min-w-11 flex-1 items-center justify-center rounded-lg px-1 py-2 text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none sm:text-base",
+                  i === active ? "bg-petroleum text-white underline underline-offset-4" : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
                 {m.year}
-                {/* Marca de la regla: crece y se pinta en el año activo. */}
-                <span
-                  aria-hidden
-                  className={cn(
-                    "absolute -bottom-0.5 left-1/2 w-0.5 -translate-x-1/2 transition-all duration-300 motion-reduce:transition-none",
-                    i === active ? "h-4 w-1 bg-primary" : "h-2 bg-input",
-                  )}
-                />
               </button>
             ))}
           </div>
         </div>
 
-        <div className="mt-8 grid">
+        <div className="mt-5 grid">
           {milestones.map((m, i) => (
             <div
               key={m.year}
               role="tabpanel"
               id={`${id}-panel-${i}`}
               aria-labelledby={`${id}-tab-${i}`}
+              aria-hidden={i !== active}
+              tabIndex={i === active ? 0 : -1}
               inert={i !== active}
               className={cn(
-                "col-start-1 row-start-1 grid items-center gap-6 transition-opacity duration-500 motion-reduce:transition-none md:grid-cols-2 md:gap-12",
+                "col-start-1 row-start-1 grid min-w-0 items-center gap-5 rounded-2xl border border-border p-5 transition-opacity duration-200 motion-reduce:transition-none sm:p-7",
+                m.photo && "md:grid-cols-2 md:gap-8",
                 i === active ? "opacity-100" : "pointer-events-none opacity-0",
               )}
             >
-              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl">
+              {m.photo && <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
                 <Photo image={m.photo} sizes="(min-width: 768px) 50vw, 100vw" label={`Foto de ${m.year}`} />
-              </div>
+              </div>}
               <div>
-                <p className="font-heading text-6xl text-gold sm:text-8xl" aria-hidden>
+                <p className="text-sm font-semibold text-link" aria-hidden>
                   {m.year}
                 </p>
-                <h3 className="mt-2 font-sans text-2xl font-semibold tracking-normal text-foreground sm:text-3xl">{m.title}</h3>
-                {m.description && <p className="mt-3 text-lg leading-relaxed text-muted-foreground">{m.description}</p>}
+                <h3 className="mt-2 text-xl font-semibold tracking-tight text-foreground [font-family:inherit] sm:text-2xl">{m.title}</h3>
+                {m.description && <p className="mt-3 max-w-prose text-base leading-relaxed text-muted-foreground">{m.description}</p>}
               </div>
             </div>
           ))}

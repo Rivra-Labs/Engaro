@@ -19,7 +19,7 @@ const EMPTY: ContactData = { firstName: "", lastName: "", email: "", level: "", 
 
 const font = "[font-family:ui-sans-serif,system-ui,sans-serif]";
 const control =
-  "w-full border bg-(--color-surface) text-sm leading-5 text-(--color-text) placeholder:text-(--color-text-muted) placeholder:opacity-100";
+  "min-w-0 w-full border bg-(--color-surface) text-base leading-6 text-(--color-text) placeholder:text-(--color-text-muted) placeholder:opacity-100";
 const border = (invalid: boolean) => (invalid ? "border-(--color-error)" : "border-(--color-control-border)");
 
 /** Sección de contacto: en móvil una columna; en lg el texto a la izquierda y el formulario a la derecha. */
@@ -60,12 +60,13 @@ export function ContactForm({ titleLines, description, levels, termsHref, privac
   const sending = status.kind === "sending";
 
   return (
-    <section id="contacto" aria-labelledby={`${id}-t`} className={`bg-(--color-background) px-4 py-24 lg:px-8 lg:py-20 ${font}`}>
-      <div className="mx-auto w-full max-w-[576px] lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-16">
+    <section id="contacto" aria-labelledby={`${id}-t`} className={`scroll-mt-28 border-t border-(--color-border) bg-(--color-background) px-5 py-10 md:px-8 md:py-16 ${font}`}>
+      <div className="mx-auto w-full max-w-[1136px] lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-12">
         <div>
+        <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-(--color-link) uppercase">Hablemos</p>
         <h2
           id={`${id}-t`}
-          className={`text-center text-3xl leading-[1.05] font-medium tracking-[-0.025em] text-(--color-text) md:text-5xl lg:text-left lg:text-4xl xl:text-5xl ${font}`}
+          className={`text-3xl leading-[1.1] font-medium tracking-[-0.025em] text-balance text-(--color-text) md:text-4xl ${font}`}
         >
           {titleLines.map((line, i) => (
             <Fragment key={line}>
@@ -74,24 +75,25 @@ export function ContactForm({ titleLines, description, levels, termsHref, privac
             </Fragment>
           ))}
         </h2>
-        <p className="mx-auto mt-5 max-w-[448px] text-center text-base leading-[26px] text-(--color-text-muted) lg:mx-0 lg:text-left">{description}</p>
+        <p className="mt-4 max-w-[540px] text-base leading-relaxed text-(--color-text-muted)">{description}</p>
         </div>
 
         <form
           ref={formRef}
           noValidate
           onSubmit={handleSubmit}
-          className="mt-10 flex w-full flex-col gap-5 rounded-2xl lg:mt-0 border border-(--color-border) bg-(--color-surface) p-6 lg:p-8"
+          className="mt-6 flex w-full min-w-0 flex-col gap-5 rounded-2xl lg:mt-0 border border-(--color-border) bg-(--color-surface) p-4 sm:p-6 lg:p-8"
         >
+          {!onSubmit && <p className="rounded-xl bg-(--color-highlight) px-3 py-3 text-sm leading-relaxed text-(--color-text-muted)">Formulario de demostración. El envío aún no está disponible.</p>}
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
             <Field id={`${id}-firstName`} label="Nombre" error={shown("firstName")}>
               {(p) => (
-                <input {...p} name="firstName" type="text" autoComplete="given-name" placeholder="Ana" required value={data.firstName} onChange={set("firstName")} onBlur={blur("firstName")} className={cn(control, border(!!shown("firstName")), "h-11 rounded-full px-4")} />
+                <input {...p} name="firstName" type="text" autoComplete="given-name" placeholder="Ana" required value={data.firstName} onChange={set("firstName")} onBlur={blur("firstName")} className={cn(control, border(!!shown("firstName")), "h-12 rounded-xl px-4")} />
               )}
             </Field>
             <Field id={`${id}-lastName`} label="Apellidos" optional>
               {(p) => (
-                <input {...p} name="lastName" type="text" autoComplete="family-name" placeholder="García" value={data.lastName} onChange={set("lastName")} className={cn(control, border(false), "h-11 rounded-full px-4")} />
+                <input {...p} name="lastName" type="text" autoComplete="family-name" placeholder="García" value={data.lastName} onChange={set("lastName")} className={cn(control, border(false), "h-12 rounded-xl px-4")} />
               )}
             </Field>
           </div>
@@ -99,7 +101,7 @@ export function ContactForm({ titleLines, description, levels, termsHref, privac
           <Field id={`${id}-email`} label="Correo electrónico" error={shown("email")}>
             {(p) => (
               <div className="relative">
-                <input {...p} name="email" type="email" inputMode="email" autoComplete="email" placeholder="ana@ejemplo.com" required value={data.email} onChange={set("email")} onBlur={blur("email")} className={cn(control, border(!!shown("email")), "h-11 rounded-full pr-11 pl-4")} />
+                <input {...p} name="email" type="email" inputMode="email" autoComplete="email" placeholder="ana@ejemplo.com" required value={data.email} onChange={set("email")} onBlur={blur("email")} className={cn(control, border(!!shown("email")), "h-12 rounded-xl pr-11 pl-4")} />
                 <MailIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-(--color-text-muted)" />
               </div>
             )}
@@ -115,7 +117,7 @@ export function ContactForm({ titleLines, description, levels, termsHref, privac
                   value={data.level}
                   onChange={set("level")}
                   onBlur={blur("level")}
-                  className={cn(control, border(!!shown("level")), "h-11 appearance-none rounded-full pr-11 pl-4", !data.level && "text-(--color-text-muted)")}
+                  className={cn(control, border(!!shown("level")), "h-12 appearance-none rounded-xl pr-11 pl-4", !data.level && "text-(--color-text-muted)")}
                 >
                   <option value="" disabled>
                     Selecciona tu nivel
@@ -141,7 +143,7 @@ export function ContactForm({ titleLines, description, levels, termsHref, privac
             <button
               type="submit"
               disabled={sending}
-              className="h-11 rounded-full bg-(--color-primary) px-6 text-sm font-medium text-(--color-on-primary) transition-colors duration-150 hover:bg-(--color-primary-hover) active:bg-(--color-primary-active) disabled:cursor-wait disabled:bg-(--color-primary-active) motion-reduce:transition-none"
+              className="min-h-12 w-full rounded-full bg-(--color-primary-hover) px-6 py-3 text-base font-semibold text-(--color-on-primary) transition-colors duration-150 hover:bg-(--color-primary-active) active:bg-(--color-primary-active) disabled:cursor-wait disabled:bg-(--color-primary-active) motion-reduce:transition-none"
             >
               {sending ? "Enviando…" : "Enviar mensaje"}
             </button>

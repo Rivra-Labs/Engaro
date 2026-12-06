@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeftIcon, ExternalLinkIcon } from "lucide-react";
+import { ArrowLeftIcon, CalendarDaysIcon, Clock3Icon, ExternalLinkIcon, MapPinIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { MarkdownBody } from "@/components/markdown-body";
 import { eventDate, eventTimeRange, initials, TIME_ZONE } from "@/lib/format";
@@ -27,11 +27,13 @@ type EventDetailProps = {
   backHref?: string;
   /** Etiqueta sobre el título, p. ej. "Próxima carrera". */
   eyebrow?: string;
+  /** Ficha destacada dentro de una página con su propio h1 y contenedor. */
+  embedded?: boolean;
   /** Contenido extra al final de la ficha (p. ej. la lista de próximas carreras en /calendario). */
   children?: ReactNode;
 };
 
-type EventWithParticipants = Omit<EventDetailProps, "title" | "participants" | "backHref" | "eyebrow" | "children"> & {
+type EventWithParticipants = Omit<EventDetailProps, "title" | "participants" | "backHref" | "eyebrow" | "children" | "embedded"> & {
   name: string;
   participants: { slug: string; name: string; photo?: ImageData }[];
 };
@@ -67,17 +69,19 @@ export function EventDetail({
   registrationUrl,
   backHref,
   eyebrow,
+  embedded = false,
   children,
 }: EventDetailProps) {
   const date = eventDate(startsAt, timeZone);
   const time = eventTimeRange(startsAt, endsAt, timeZone);
   const signupUrl = externalUrl(registrationUrl);
-  // Sin foto, el contenido ocupa más columnas en vez de dejar un hueco.
-  const side = photo ? "lg:col-span-4" : "lg:col-span-8";
+  // La ficha integrada respeta la jerarquía de encabezados del calendario.
+  const H = embedded ? "h2" : "h1";
+  const SectionHeading = embedded ? "h3" : "h2";
 
   return (
     <article className={`bg-(--color-background) ${font}`}>
-      <div className="mx-auto w-full max-w-[1400px] px-4 pt-12 pb-24 md:px-6 lg:px-8 lg:pt-16 lg:pb-32">
+      <div className={embedded ? "rounded-3xl border border-(--color-border) bg-(--color-surface) p-4 sm:p-6 lg:p-8" : "mx-auto w-full max-w-[1200px] px-5 pt-8 pb-12 md:px-8 lg:pt-12 lg:pb-16"}>
         {backHref && (
           <Link
             href={backHref}
@@ -88,71 +92,68 @@ export function EventDetail({
           </Link>
         )}
         {eyebrow && (
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-(--color-highlight) px-4 py-1.5 text-sm font-semibold tracking-[0.12em] text-(--color-primary-hover) uppercase">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-(--color-highlight) px-3 py-1.5 text-xs font-semibold tracking-[0.08em] text-(--color-primary-hover) uppercase">
             <span aria-hidden className="size-2 rounded-full bg-(--color-primary)" />
             {eyebrow}
           </p>
         )}
-        <h1 className={`max-w-4xl text-3xl leading-[1.08] font-medium tracking-[-0.025em] text-(--color-text) lg:text-5xl ${font}`}>{title}</h1>
+        <H className={cn(`max-w-4xl leading-[1.12] font-medium tracking-[-0.025em] text-balance text-(--color-text) ${font}`, embedded ? "text-2xl md:text-3xl" : "text-3xl md:text-4xl")}>{title}</H>
 
-        {/* Una sola instancia de cada bloque; en móvil el orden es fecha, foto, datos, participantes y CTA. */}
-        <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
-          <p className={cn("text-(--color-text)", side)}>
-            <time dateTime={startsAt}>
-              <span className="sr-only">{date.full}</span>
-              <span aria-hidden className="block text-5xl leading-none font-medium tracking-[-0.025em] lg:text-7xl">
-                {date.day}
-              </span>
-              <span aria-hidden className="mt-2 block text-xl lg:text-2xl">
-                {date.monthYear}
-              </span>
-            </time>
-          </p>
+        {/* En móvil se conocen los datos y la inscripción antes de recorrer el cartel. */}
+        <div className={cn("mt-5 grid min-w-0 grid-cols-1 items-start gap-6 lg:gap-x-8", photo ? "lg:grid-cols-2 lg:grid-rows-[auto_1fr]" : "max-w-3xl")}>
+          <div className="min-w-0">
+            <dl className="flex flex-col gap-4 rounded-2xl bg-(--color-highlight)/50 p-4 sm:p-5">
+              <InfoRow label="Fecha" icon={<CalendarDaysIcon aria-hidden className="size-4" />}>
+                <time dateTime={startsAt} className="first-letter:uppercase">{date.full}</time>
+              </InfoRow>
+              <InfoRow label="Hora" icon={<Clock3Icon aria-hidden className="size-4" />}>{time ?? "Hora por confirmar"}</InfoRow>
+              <InfoRow label="Lugar" icon={<MapPinIcon aria-hidden className="size-4" />}>
+                {locationName || address ? (
+                  <>
+                    {locationName && <span className="block">{locationName}</span>}
+                    {address && <span className="mt-1 block text-sm text-(--color-text-muted)">{address}</span>}
+                  </>
+                ) : "Lugar por confirmar"}
+              </InfoRow>
+            </dl>
+            {signupUrl && (
+              <div className="mt-4">
+                <a href={signupUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-full bg-(--color-primary-hover) px-5 py-3 text-base font-semibold text-(--color-on-primary) transition-colors hover:bg-(--color-primary-active) motion-reduce:transition-none">
+                  Inscribirme<ExternalLinkIcon aria-hidden className="size-4 shrink-0" />
+                  <span className="sr-only">(se abre la página del organizador en una pestaña nueva)</span>
+                </a>
+                <p className="mt-2 text-center text-xs leading-relaxed text-(--color-text-muted)">Inscripción y detalles en la página del organizador.</p>
+              </div>
+            )}
+          </div>
 
           {photo && (
             // Proporción real de la imagen: un cartel vertical se ve completo, sin recortes.
             <div
               style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
-              className="relative overflow-hidden rounded-2xl bg-(--color-highlight) lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:self-start"
+              className="relative mx-auto w-full max-w-[380px] overflow-hidden rounded-2xl bg-(--color-highlight) lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-none"
             >
-              <Image src={photo.src} alt={photo.alt} fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
+              <Image src={photo.src} alt={photo.alt} fill loading="eager" sizes="(min-width: 1200px) 520px, (min-width: 1024px) 44vw, (min-width: 440px) 380px, calc(100vw - 74px)" className="object-contain" />
             </div>
           )}
 
-          <div className={cn("flex flex-col", side)}>
-            <dl className="flex flex-col gap-4 rounded-2xl border border-(--color-border) bg-(--color-surface) p-6">
-              <InfoRow label="Fecha">
-                <span className="first-letter:uppercase">{date.full}</span>
-              </InfoRow>
-              <InfoRow label="Hora">{time ?? "Hora por confirmar"}</InfoRow>
-              <InfoRow label="Lugar">
-                {locationName || address ? (
-                  <>
-                    {locationName && <span className="block">{locationName}</span>}
-                    {address && <span className="block text-sm text-(--color-text-muted)">{address}</span>}
-                  </>
-                ) : (
-                  "Lugar por confirmar"
-                )}
-              </InfoRow>
-            </dl>
-
+          <div className="flex min-w-0 flex-col gap-6 lg:col-start-1">
             {description && (
-              <section aria-labelledby="evento-descripcion" className="mt-10">
-                <h2 id="evento-descripcion" className={`text-xl font-medium tracking-normal text-(--color-text) ${font}`}>
+              <section aria-labelledby="evento-descripcion">
+                <SectionHeading id="evento-descripcion" className={`text-xl font-medium tracking-normal text-(--color-text) ${font}`}>
                   Sobre el evento
-                </h2>
+                </SectionHeading>
                 <div className="mt-3">
                   <MarkdownBody source={description} variant="compact" />
                 </div>
               </section>
             )}
 
-            <section aria-labelledby="evento-participantes" className="mt-10">
+            <section aria-labelledby="evento-participantes" className="border-t border-(--color-border) pt-5">
               <div className="flex flex-wrap items-baseline gap-x-3">
-                <h2 id="evento-participantes" className={`text-xl font-medium tracking-normal text-(--color-text) ${font}`}>
+                <SectionHeading id="evento-participantes" className={`text-xl font-medium tracking-normal text-(--color-text) ${font}`}>
                   Participantes
-                </h2>
+                </SectionHeading>
                 {participants.length > 0 && (
                   <span className="text-sm text-(--color-text-muted)">
                     {participants.length} {participants.length === 1 ? "participante" : "participantes"}
@@ -160,9 +161,9 @@ export function EventDetail({
                 )}
               </div>
               {participants.length ? (
-                <ul className="mt-4 flex flex-wrap gap-y-3 pl-2">
+                <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {participants.map((p) => (
-                    <li key={p.slug} className="-ml-2">
+                    <li key={p.slug} className="min-w-0">
                       <Avatar participant={p} />
                     </li>
                   ))}
@@ -172,26 +173,6 @@ export function EventDetail({
               )}
             </section>
 
-            {signupUrl && (
-              <section aria-labelledby="evento-inscripcion" className="mt-8 rounded-2xl bg-(--color-highlight) p-6">
-                <h2 id="evento-inscripcion" className={`text-lg font-medium tracking-normal text-(--color-text) ${font}`}>
-                  ¿Te unes a la salida?
-                </h2>
-                <p className="mt-2 text-base leading-relaxed text-(--color-text-muted)">
-                  Consulta los detalles y completa tu inscripción en la página del organizador.
-                </p>
-                <a
-                  href={signupUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-(--color-primary) px-6 text-sm font-medium text-(--color-on-primary) transition-colors duration-150 hover:bg-(--color-primary-hover) active:bg-(--color-primary-active) motion-reduce:transition-none"
-                >
-                  Inscribirme
-                  <ExternalLinkIcon aria-hidden className="size-4" />
-                  <span className="sr-only">(se abre la página del organizador en una pestaña nueva)</span>
-                </a>
-              </section>
-            )}
           </div>
         </div>
         {children}
@@ -200,29 +181,22 @@ export function EventDetail({
   );
 }
 
-function InfoRow({ label, children }: { label: string; children: React.ReactNode }) {
+function InfoRow({ label, children, icon }: { label: string; children: ReactNode; icon: ReactNode }) {
   return (
-    <div className="grid grid-cols-1 gap-1 sm:grid-cols-[5rem_1fr] sm:gap-4">
-      <dt className="text-sm leading-6 text-(--color-text-muted)">{label}</dt>
-      <dd className="text-base leading-6 text-(--color-text)">{children}</dd>
+    <div className="grid min-w-0 grid-cols-[1.25rem_minmax(0,1fr)] gap-x-2.5 gap-y-1">
+      <dt className="col-span-2 flex items-center gap-2.5 text-xs font-medium text-(--color-link)">{icon}{label}</dt>
+      <dd className="col-start-2 text-sm leading-relaxed text-(--color-text) [overflow-wrap:anywhere] sm:text-base">{children}</dd>
     </div>
   );
 }
 
 function Avatar({ participant: p }: { participant: EventParticipant }) {
   return (
-    // relative + z al enfocar/pasar el cursor: el contorno de foco y el tooltip quedan por encima del avatar vecino.
-    <Link href={p.href} aria-label={`Perfil de ${p.name}`} className="group relative block rounded-full hover:z-10 focus-visible:z-10">
-      <span className="relative flex size-12 items-center justify-center overflow-hidden rounded-full border-2 border-(--color-surface) bg-(--color-highlight) text-sm font-medium text-(--color-text)">
-        {p.photo ? <Image src={p.photo.src} alt="" fill sizes="48px" className="object-cover" /> : <span aria-hidden>{initials(p.name)}</span>}
+    <Link href={p.href} aria-label={`Perfil de ${p.name}`} className="flex min-h-12 min-w-0 items-center gap-3 rounded-xl p-1 hover:bg-(--color-highlight)">
+      <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-(--color-surface) bg-(--color-highlight) text-sm font-medium text-(--color-text)">
+        {p.photo ? <Image src={p.photo.src} alt="" fill sizes="40px" className="object-cover" /> : <span aria-hidden>{initials(p.name)}</span>}
       </span>
-      {/* Tooltip visual; el nombre accesible ya está en aria-label. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-md bg-(--color-text) px-2 py-1 text-xs whitespace-nowrap text-(--color-surface) opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
-      >
-        {p.name}
-      </span>
+      <span className="min-w-0 text-sm font-medium text-(--color-link) [overflow-wrap:anywhere]">{p.name}</span>
     </Link>
   );
 }

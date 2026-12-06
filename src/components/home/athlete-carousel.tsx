@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { Photo } from "@/components/photo";
+import { initials } from "@/lib/format";
 import type { Image } from "@/lib/data/types";
 
 export type CarouselAthlete = { slug: string; name: string; href: string; photo?: Image; specialty: string; category: string };
@@ -12,7 +13,7 @@ const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").match
 
 /**
  * Carrusel de atletas: lista HTML con scroll nativo (swipe opcional), botones Anterior/Siguiente y flechas del teclado.
- * Sin autoplay ni rueda. La curvatura cóncava (unos pocos grados) es solo decorativa y se omite con movimiento reducido.
+ * En móvil muestra una cuadrícula de dos columnas; en escritorio, scroll con controles y sin autoplay.
  */
 export function AthleteCarousel({ athletes, label }: { athletes: CarouselAthlete[]; label: string }) {
   const ref = useRef<HTMLUListElement>(null);
@@ -26,14 +27,6 @@ export function AthleteCarousel({ athletes, label }: { athletes: CarouselAthlete
       frame = requestAnimationFrame(() => {
         const max = list.scrollWidth - list.clientWidth;
         setEdges({ start: list.scrollLeft <= 1, end: list.scrollLeft >= max - 1, fits: max <= 1 });
-        if (reducedMotion()) return;
-        const box = list.getBoundingClientRect();
-        const mid = box.left + box.width / 2;
-        for (const li of list.children as HTMLCollectionOf<HTMLElement>) {
-          const r = li.getBoundingClientRect();
-          const d = Math.max(-1, Math.min(1, (r.left + r.width / 2 - mid) / (box.width / 2)));
-          li.style.transform = `rotateY(${(-d * 3).toFixed(2)}deg)`;
-        }
       });
     };
     update();
@@ -57,27 +50,27 @@ export function AthleteCarousel({ athletes, label }: { athletes: CarouselAthlete
     "inline-flex size-11 items-center justify-center rounded-full border border-(--color-control-border) bg-(--color-surface) text-(--color-text) transition-colors duration-200 hover:bg-(--color-highlight) aria-disabled:cursor-default aria-disabled:border-(--color-border) aria-disabled:bg-transparent aria-disabled:text-(--color-text-muted)";
 
   return (
-    <div role="region" aria-roledescription="carrusel" aria-label={label}>
+    <div role="region" aria-label={label}>
       <ul
         ref={ref}
         onKeyDown={(e) => {
+          if (getComputedStyle(e.currentTarget).display !== "flex") return;
           if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
           e.preventDefault();
           go(e.key === "ArrowRight" ? 1 : -1);
         }}
-        // Padding vertical para que el foco y la curvatura no se recorten por el overflow.
-        className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 py-3 [perspective:1400px] [scrollbar-width:none] md:-mx-8 md:scroll-px-8 md:px-8"
+        className="grid grid-cols-2 gap-3 py-2 md:-mx-8 md:flex md:snap-x md:snap-mandatory md:scroll-px-8 md:gap-4 md:overflow-x-auto md:px-8 md:py-3 md:[scrollbar-width:none]"
       >
         {athletes.map((a) => (
-          <li key={a.slug} className="w-[72%] shrink-0 snap-start sm:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]">
-            <Link href={a.href} className="group block rounded-2xl">
-              <span className="relative block aspect-[4/5] overflow-hidden rounded-2xl bg-(--color-highlight)">
-                <Photo image={a.photo} sizes="(min-width: 1024px) 280px, (min-width: 640px) 31vw, 72vw" label="Foto pendiente" />
+          <li key={a.slug} className="min-w-0 shrink-0 snap-start md:w-[calc((100%-2rem)/3)] lg:w-[calc((100%-3rem)/4)]">
+            <Link href={a.href} className="group flex h-full min-w-0 flex-col rounded-2xl border border-(--color-border) bg-(--color-surface)">
+              <span className="relative block aspect-[4/5] shrink-0 overflow-hidden rounded-t-2xl bg-(--color-highlight)">
+                {a.photo ? <Photo image={a.photo} sizes="(min-width: 1024px) 280px, (min-width: 768px) 31vw, 50vw" /> : <span aria-hidden className="absolute inset-0 flex items-center justify-center text-3xl font-medium text-petroleum">{initials(a.name)}</span>}
               </span>
-              <span className="mt-3 block text-lg leading-snug font-medium text-(--color-text) group-hover:text-(--color-link-hover) group-hover:underline group-hover:underline-offset-[0.2em]">
+              <span className="block px-3 pt-3 text-base leading-snug font-semibold text-(--color-text) [overflow-wrap:anywhere] group-hover:text-(--color-link-hover) group-hover:underline group-hover:underline-offset-[0.2em]">
                 {a.name}
               </span>
-              <span className="mt-0.5 block text-sm text-(--color-text-muted)">
+              <span className="mt-1 block px-3 pb-3 text-xs leading-relaxed text-(--color-text-muted)">
                 {a.specialty} · {a.category}
               </span>
             </Link>
@@ -85,7 +78,7 @@ export function AthleteCarousel({ athletes, label }: { athletes: CarouselAthlete
         ))}
       </ul>
       {/* aria-disabled, no disabled: el foco no se pierde al llegar al extremo. invisible (no display:none) si todo cabe: conserva la altura y evita saltos. */}
-      <div className={`mt-4 flex justify-end gap-3 ${edges.fits ? "invisible" : ""}`}>
+      <div className={`mt-4 hidden justify-end gap-3 md:flex ${edges.fits ? "invisible" : ""}`}>
         <button type="button" onClick={() => go(-1)} aria-disabled={edges.start} aria-label="Anterior" className={btn}>
           <ChevronLeftIcon aria-hidden className="size-5" />
         </button>

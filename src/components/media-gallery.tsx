@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ImageOffIcon, PlayIcon, XIcon } from "lucide-react";
+import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, ImageOffIcon, PlayIcon, SlidersHorizontalIcon, XIcon, ZoomInIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -11,7 +11,6 @@ import {
   filterGallery,
   galleryOptions,
   isYouTubeId,
-  rowSpan,
   youTubeEmbed,
   youTubeWatch,
   type GalleryFilter,
@@ -22,18 +21,21 @@ type MediaGalleryProps = { title: string; description: string; items: GalleryIte
 
 const font = "[font-family:ui-sans-serif,system-ui,sans-serif]";
 const INITIAL: GalleryFilter = { event: ALL, season: ALL };
-// Ancho real de cada miniatura: contenedor de 1400 px con padding 16/24/32 px y separación de 16 px (RNF-02).
+// Dos columnas en móvil, tres en tablet y cuatro en escritorio.
 const THUMB_SIZES =
-  "(min-width: 1400px) 435px, (min-width: 1024px) calc((100vw - 96px) / 3), (min-width: 768px) calc((100vw - 64px) / 2), (min-width: 640px) calc((100vw - 48px) / 2), calc(100vw - 32px)";
+  "(min-width: 1200px) 272px, (min-width: 1024px) calc((100vw - 100px) / 4), (min-width: 768px) calc((100vw - 88px) / 3), calc((100vw - 52px) / 2)";
 // Visor del lightbox: hasta 1200 px, con 1 rem de margen a cada lado en pantallas más estrechas.
 const VIEWER_SIZES = "(min-width: 1232px) 1200px, calc(100vw - 2rem)";
 const iconButton =
-  "inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-(--color-control-border) bg-(--color-surface) text-(--color-text) transition-colors duration-150 hover:bg-(--color-highlight) disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-(--color-surface) motion-reduce:transition-none";
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-(--color-control-border) bg-(--color-surface) text-(--color-text) transition-colors duration-150 hover:bg-(--color-highlight) aria-disabled:cursor-default aria-disabled:opacity-40 aria-disabled:hover:bg-(--color-surface) motion-reduce:transition-none";
 
 /** Galería: filtros por evento y temporada, mosaico en orden de lectura y lightbox propio sobre el Dialog del proyecto. */
 export function MediaGallery({ title, description, items }: MediaGalleryProps) {
   const id = useId();
   const [filter, setFilter] = useState<GalleryFilter>(INITIAL);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filterToggle = useRef<HTMLButtonElement>(null);
+  const filterPanel = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [failed, setFailed] = useState<Set<string>>(() => new Set());
   const opener = useRef<HTMLButtonElement | null>(null);
@@ -42,6 +44,16 @@ export function MediaGallery({ title, description, items }: MediaGalleryProps) {
   const options = useMemo(() => galleryOptions(items), [items]);
   const visible = useMemo(() => filterGallery(items, filter), [items, filter]);
   const active = filter.event !== ALL || filter.season !== ALL;
+  const activeCount = Number(filter.event !== ALL) + Number(filter.season !== ALL);
+  const closeFilters = () => {
+    setFiltersOpen(false);
+    filterToggle.current?.focus();
+  };
+  const clearFilters = () => {
+    setFilter(INITIAL);
+    if (filterPanel.current?.getClientRects().length) filterPanel.current.querySelector<HTMLSelectElement>("select")?.focus();
+    else filterToggle.current?.focus();
+  };
   const index = activeId ? visible.findIndex((m) => m.id === activeId) : -1;
   const current = index >= 0 ? visible[index] : undefined;
 
@@ -61,17 +73,31 @@ export function MediaGallery({ title, description, items }: MediaGalleryProps) {
 
   return (
     <section aria-labelledby={`${id}-t`} className={`bg-(--color-background) ${font}`}>
-      <div className="mx-auto w-full max-w-[1400px] px-4 py-24 md:px-6 lg:px-8 lg:py-32">
-        <h1 id={`${id}-t`} className={`text-3xl leading-[1.08] font-medium tracking-[-0.025em] text-(--color-text) lg:text-5xl ${font}`}>
+      <div className="mx-auto w-full max-w-[1200px] px-5 pt-8 pb-12 md:px-8 lg:pt-12 lg:pb-16">
+        <header className="border-b border-(--color-border) pb-6 md:pb-8">
+        <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-(--color-link) uppercase">Galería · Nuestra historia en imágenes</p>
+        <h1 id={`${id}-t`} className={`max-w-[800px] text-[clamp(2rem,4.5vw,3.5rem)] leading-[1.08] font-medium tracking-[-0.035em] text-balance text-(--color-text) ${font}`}>
           {title}
         </h1>
-        <p className="mt-5 max-w-[672px] text-base leading-relaxed text-(--color-text-muted) lg:text-lg">{description}</p>
+        <p className="mt-4 max-w-[600px] text-base leading-relaxed text-(--color-text-muted)">{description}</p>
+        </header>
 
         {items.length === 0 ? (
           <p className="mt-12 rounded-2xl border border-(--color-border) bg-(--color-surface) p-6 text-(--color-text)">Todavía no hay fotos o videos publicados.</p>
         ) : (
           <>
-            <div className="mt-12 flex flex-wrap items-end gap-x-4 gap-y-3 rounded-2xl border border-(--color-border) bg-(--color-surface) p-3 lg:mt-16">
+            <div className="mt-3 flex min-h-11 items-center justify-between gap-3 md:mt-5">
+              <p ref={resultsRef} tabIndex={-1} role="status" aria-live="polite" aria-atomic="true" className="text-sm text-(--color-text-muted)">{countLabel(visible.length)}</p>
+              <button ref={filterToggle} type="button" aria-expanded={filtersOpen} aria-controls={`${id}-filtros`} onClick={() => setFiltersOpen((open) => !open)} className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-2 text-sm font-medium text-(--color-link) hover:bg-(--color-highlight) md:hidden">
+                {filtersOpen ? <XIcon aria-hidden className="size-4" /> : <SlidersHorizontalIcon aria-hidden className="size-4" />}
+                {filtersOpen ? "Cerrar filtros" : "Filtros"}
+                {activeCount > 0 && <span aria-label={`${activeCount} filtros activos`} className="flex size-5 items-center justify-center rounded-full bg-(--color-highlight) text-xs font-semibold">{activeCount}</span>}
+              </button>
+              {active && <div className="hidden md:block"><ClearButton onClick={clearFilters} /></div>}
+            </div>
+            <div id={`${id}-filtros`} ref={filterPanel} onKeyDown={(e) => {
+              if (e.key === "Escape" && filterToggle.current?.getClientRects().length) { e.preventDefault(); closeFilters(); }
+            }} className={cn("mt-3 min-w-0 flex-wrap items-end gap-4 rounded-2xl border border-(--color-border) bg-(--color-surface) p-4 md:flex", filtersOpen ? "flex" : "hidden")}>
               <FilterSelect
                 id={`${id}-evento`}
                 label="Evento"
@@ -88,30 +114,26 @@ export function MediaGallery({ title, description, items }: MediaGalleryProps) {
                 options={options.seasons}
                 onChange={(season) => setFilter((f) => ({ ...f, season }))}
               />
-              <div className="flex min-h-11 flex-1 flex-wrap items-center justify-end gap-x-4 gap-y-1 px-1">
-                <p ref={resultsRef} tabIndex={-1} aria-live="polite" className="text-sm text-(--color-text-muted)">
-                  {countLabel(visible.length)}
-                </p>
-                {active && <ClearButton onClick={() => setFilter(INITIAL)} />}
+              <div className="flex w-full flex-wrap items-center justify-between gap-3 border-t border-(--color-border) pt-3 md:hidden">
+                {active && <ClearButton onClick={clearFilters} />}
+                <button type="button" onClick={closeFilters} className="min-h-11 flex-1 rounded-full bg-(--color-primary-hover) px-4 py-2 text-sm font-semibold text-(--color-on-primary)">Ver galería</button>
               </div>
             </div>
 
             {visible.length > 0 ? (
-              // Grid con filas de 8 px: cada miniatura ocupa filas según su proporción y el orden visual sigue el del DOM.
-              <ul className="mt-8 grid grid-cols-1 gap-x-4 sm:auto-rows-[8px] sm:grid-cols-2 lg:grid-cols-3">
+              <ul aria-label="Fotos y videos del club" className="mt-4 grid grid-cols-2 items-start gap-x-3 gap-y-5 md:grid-cols-3 lg:grid-cols-4">
                 {visible.map((m, i) => (
-                  <li key={m.id} className="pb-4 sm:[grid-row:span_var(--span)]" style={{ "--span": rowSpan(m.width, m.height) } as React.CSSProperties}>
+                  <li key={m.id} className="min-w-0">
                     <button
                       type="button"
                       onClick={(e) => {
                         opener.current = e.currentTarget;
                         setActiveId(m.id);
                       }}
-                      className="group flex h-full w-full flex-col rounded-2xl text-left"
+                      className="group flex w-full min-w-0 flex-col rounded-xl text-left"
                     >
                       <span
-                        className="relative block aspect-(--ar) w-full overflow-hidden rounded-2xl bg-(--color-highlight) sm:aspect-auto sm:min-h-0 sm:flex-1"
-                        style={{ "--ar": `${m.width} / ${m.height}` } as React.CSSProperties}
+                        className="relative block aspect-square w-full overflow-hidden rounded-xl bg-(--color-highlight)"
                       >
                         {failed.has(m.id) ? (
                           <MediaError />
@@ -121,20 +143,22 @@ export function MediaGallery({ title, description, items }: MediaGalleryProps) {
                             alt={m.alt}
                             fill
                             sizes={THUMB_SIZES}
-                            priority={i < 3}
+                            loading={i < 2 ? "eager" : "lazy"}
                             onError={() => markFailed(m.id)}
                             className="object-cover transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                           />
                         )}
+                        <span aria-hidden className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-white/90 text-petroleum"><ZoomInIcon className="size-3.5" /></span>
                         {m.type === "video" && (
-                          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-(--color-surface) px-3 py-1.5 text-xs font-medium text-(--color-text)">
+                          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-(--color-surface) px-2 py-1 text-xs font-medium text-(--color-text)">
                             <PlayIcon aria-hidden className="size-3.5 fill-current" />
                             Video
                           </span>
                         )}
                       </span>
-                      <span className="mt-2 block truncate text-[13px] leading-5 text-(--color-text-muted)">
-                        {[m.eventName, m.dateLabel].filter(Boolean).join(" · ")}
+                      <span className="mt-2 block text-xs leading-relaxed text-(--color-text-muted) [overflow-wrap:anywhere]">
+                        {m.eventName && <span className="mb-0.5 block text-(--color-text)">{m.eventName}</span>}
+                        {m.dateLabel}
                       </span>
                     </button>
                   </li>
@@ -143,7 +167,7 @@ export function MediaGallery({ title, description, items }: MediaGalleryProps) {
             ) : (
               <div className="mt-8 flex flex-col items-start gap-3 rounded-2xl border border-(--color-border) bg-(--color-surface) p-6">
                 <p className="text-(--color-text)">No hay contenido para estos filtros.</p>
-                <ClearButton onClick={() => setFilter(INITIAL)} />
+                <ClearButton onClick={clearFilters} />
               </div>
             )}
           </>
@@ -160,34 +184,34 @@ export function MediaGallery({ title, description, items }: MediaGalleryProps) {
         >
           {current && (
             <>
-              <div className="flex items-center justify-between gap-4 p-3">
-                <p className="px-2 text-sm text-(--color-text-muted)" aria-hidden>
+              <div className="sticky top-0 z-10 flex shrink-0 flex-wrap items-center justify-between gap-2 bg-(--color-surface) p-3">
+                <p className="min-w-0 text-sm text-(--color-text-muted)" aria-hidden>
                   {index + 1} de {visible.length}
                 </p>
                 <p className="sr-only" aria-live="polite">
                   Elemento {index + 1} de {visible.length}: {current.alt}
                 </p>
+                <div className="flex max-w-full shrink-0 flex-wrap items-center gap-2">
+                <button type="button" onClick={() => go(-1)} aria-disabled={index <= 0} aria-label="Anterior" className={iconButton}>
+                  <ChevronLeftIcon aria-hidden className="size-5" />
+                </button>
+                <button type="button" onClick={() => go(1)} aria-disabled={index >= visible.length - 1} aria-label="Siguiente" className={iconButton}>
+                  <ChevronRightIcon aria-hidden className="size-5" />
+                </button>
                 <DialogClose className={iconButton} aria-label="Cerrar">
                   <XIcon aria-hidden className="size-5" />
                 </DialogClose>
+                </div>
               </div>
 
               {/* key: al cambiar de elemento se desmonta el visor anterior (y su iframe, que deja de sonar). */}
               <Viewer key={current.id} item={current} failed={failed.has(current.id)} onError={() => markFailed(current.id)} />
 
-              <div className="flex items-start gap-3 p-3 sm:p-4">
-                <button type="button" onClick={() => go(-1)} disabled={index <= 0} aria-label="Anterior" className={iconButton}>
-                  <ChevronLeftIcon aria-hidden className="size-5" />
-                </button>
-                <div className="min-w-0 flex-1 px-1 py-1">
+              <div className="min-w-0 shrink-0 p-4 [overflow-wrap:anywhere]">
                   <DialogTitle className="text-base leading-6 font-medium tracking-normal text-(--color-text) [font-family:ui-sans-serif,system-ui,sans-serif]!">{current.alt}</DialogTitle>
                   <p className="mt-1 text-[13px] leading-5 text-(--color-text-muted)">
                     {[current.eventName, current.dateLabel, current.credit && `Crédito: ${current.credit}`].filter(Boolean).join(" · ")}
                   </p>
-                </div>
-                <button type="button" onClick={() => go(1)} disabled={index >= visible.length - 1} aria-label="Siguiente" className={iconButton}>
-                  <ChevronRightIcon aria-hidden className="size-5" />
-                </button>
               </div>
             </>
           )}
@@ -225,8 +249,8 @@ function Viewer({ item, failed, onError }: { item: GalleryItem; failed: boolean;
   }
 
   return (
-    <div className="px-3 sm:px-4">
-      <div className="relative h-[min(65dvh,calc((100vw-2rem)*0.75))] min-h-56 w-full overflow-hidden rounded-xl bg-(--color-highlight)">
+    <div className="shrink-0 px-3 sm:px-4">
+      <div style={{ aspectRatio: `${item.width} / ${item.height}` }} className="relative max-h-[60dvh] min-h-32 w-full overflow-hidden rounded-xl bg-(--color-highlight)">
         {failed ? (
           <MediaError />
         ) : (
@@ -279,7 +303,7 @@ function FilterSelect({
 }) {
   const on = value !== ALL;
   return (
-    <div className="flex min-w-[min(100%,14rem)] flex-1 flex-col gap-1 sm:flex-none">
+    <div className="flex w-full min-w-0 flex-col gap-2 md:w-auto md:min-w-0 md:flex-1">
       <label htmlFor={id} className="px-1 text-xs font-medium text-(--color-text-muted)">
         {label}
       </label>
@@ -289,7 +313,7 @@ function FilterSelect({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className={cn(
-            "h-11 w-full appearance-none rounded-full border bg-(--color-surface) pr-10 pl-4 text-sm font-medium text-(--color-text) transition-colors duration-150 motion-reduce:transition-none",
+            "h-12 w-full min-w-0 appearance-none rounded-xl border bg-(--color-surface) pr-10 pl-4 text-base font-medium text-(--color-text) transition-colors duration-150 motion-reduce:transition-none",
             on ? "border-(--color-primary) bg-(--color-highlight)" : "border-(--color-control-border)",
           )}
         >

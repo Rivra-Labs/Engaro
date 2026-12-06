@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { Fragment, useState } from "react";
-import { PlayIcon } from "lucide-react";
+import { ArrowDownIcon, PlayIcon } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import type { TeamInfo } from "@/lib/data/types";
 
@@ -32,10 +32,11 @@ export function AboutClub({
 
   return (
     <section aria-labelledby="club-titulo" className={`surface-dark bg-ink text-white ${font}`}>
-      <div className="mx-auto w-full max-w-[1400px] px-4 py-24 md:px-6 lg:px-8 lg:py-32">
+      <div className="mx-auto w-full max-w-[1200px] px-5 py-10 md:px-8 md:py-16 lg:py-20">
+        <p className="mb-4 text-xs font-semibold tracking-[0.16em] text-ink-muted uppercase md:text-center">El equipo · Proyecto Engaro</p>
         <H
           id="club-titulo"
-          className={`mx-auto max-w-[896px] text-center text-4xl leading-[1.04] font-medium tracking-[-0.025em] md:text-5xl lg:text-7xl ${font}`}
+          className={`mx-auto max-w-[896px] text-[clamp(2rem,5vw,4.5rem)] leading-[1.08] font-medium tracking-[-0.035em] text-balance md:text-center ${font}`}
         >
           {titleLines.map((line, i) => (
             <Fragment key={line}>
@@ -45,16 +46,17 @@ export function AboutClub({
             </Fragment>
           ))}
         </H>
-        <p className="mx-auto mt-6 max-w-[672px] text-center text-base leading-relaxed text-ink-muted lg:text-lg">{description}</p>
+        <p className="mx-auto mt-4 max-w-[672px] text-base leading-relaxed text-ink-muted md:text-center lg:text-lg">{description}</p>
+        <a href="#contacto" className="mt-4 inline-flex min-h-11 items-center gap-3 text-sm font-medium text-white underline underline-offset-4 md:mx-auto md:flex md:w-fit">Conoce al equipo y escríbenos<ArrowDownIcon aria-hidden className="size-4" /></a>
 
-        <div className="relative mt-12 aspect-video w-full overflow-hidden rounded-3xl bg-ink-raised lg:mt-16 lg:aspect-[21/9]">
+        <div className="relative mt-6 aspect-[4/3] w-full overflow-hidden rounded-2xl bg-ink-raised md:mt-8 md:aspect-video lg:aspect-[21/9]">
           {imageSrc ? (
-            <Image src={imageSrc} alt={imageAlt} fill sizes="(min-width: 1400px) 1336px, 100vw" className="object-cover object-center" />
+            <Image src={imageSrc} alt={imageAlt} fill sizes="(min-width: 1200px) 1136px, (min-width: 768px) calc(100vw - 64px), calc(100vw - 40px)" loading="eager" className="object-cover object-center" />
           ) : (
             // shortcut: recuadro mientras no haya foto; configurar about.imageSrc en src/lib/data/mock.ts.
             <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-ink-raised via-ink to-ink-raised" />
           )}
-          <div aria-hidden className="absolute inset-0 bg-ink/30" />
+          {canPlay && <div aria-hidden className="absolute inset-0 bg-ink/30" />}
 
           {canPlay && (
             <button
@@ -74,11 +76,11 @@ export function AboutClub({
         </div>
 
         {metrics.length > 0 && (
-          <dl className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-3 lg:mt-14">
+          <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-white/20 pt-5 sm:gap-8 md:mt-8 md:pt-6">
             {metrics.map((m) => (
-              <div key={m.value}>
-                <dt className="text-3xl leading-9 font-medium tracking-[-0.025em] text-white lg:text-4xl lg:leading-10">{m.value}</dt>
-                <dd className="mt-2 max-w-[320px] text-sm leading-[22.75px] text-ink-muted">{m.description}</dd>
+              <div key={m.value} className="min-w-0">
+                <dt className="text-2xl leading-8 font-medium tracking-[-0.025em] text-white sm:text-3xl lg:text-4xl lg:leading-10">{m.value}</dt>
+                <dd className="mt-1 max-w-[320px] text-xs leading-relaxed text-ink-muted [overflow-wrap:anywhere] sm:text-sm">{m.description}</dd>
               </div>
             ))}
           </dl>

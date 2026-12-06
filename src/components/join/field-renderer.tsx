@@ -45,7 +45,7 @@ export function FieldRenderer({ field: f, value, error, describedBy = [], onChan
   if (f.type === "radio" || f.type === "checkbox") {
     const selected = f.type === "checkbox" ? (Array.isArray(value) ? value : []) : value;
     return (
-      <fieldset className="flex flex-col gap-2.5" {...aria} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && onBlur()}>
+      <fieldset className="flex min-w-0 flex-col gap-2.5" {...aria} onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && onBlur()}>
         <legend className="mb-1 text-sm leading-5 font-medium text-(--color-text)">
           {f.label}
           {mark}
@@ -106,7 +106,7 @@ export function FieldRenderer({ field: f, value, error, describedBy = [], onChan
             onChange={(e) => onChange(e.target.value)}
             onBlur={onBlur}
             {...aria}
-            className={cn(control, border(!!error), "h-11 appearance-none rounded-full pr-11 pl-4", !text && "text-(--color-text-muted)")}
+            className={cn(control, border(!!error), "min-w-0 h-12 appearance-none rounded-xl pr-11 pl-4", !text && "text-(--color-text-muted)")}
           >
             <option value="">{f.placeholder ?? "Selecciona una opción"}</option>
             {f.options.map((o) => (
@@ -141,7 +141,7 @@ export function FieldRenderer({ field: f, value, error, describedBy = [], onChan
       {f.type === "textarea" ? (
         <textarea {...common} rows={4} className={cn(control, border(!!error), "block min-h-28 resize-y rounded-[20px] px-4 py-3")} />
       ) : (
-        <input {...common} type={f.type} className={cn(control, border(!!error), "h-11 rounded-full px-4")} />
+        <input {...common} type={f.type} className={cn(control, border(!!error), "min-w-0 h-12 rounded-xl px-4")} />
       )}
       {extras}
     </div>
