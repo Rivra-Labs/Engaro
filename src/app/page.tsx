@@ -169,10 +169,11 @@ function Hero({ logo, titleLines, intro, photo, videoSrc }: HeroProps) {
         </div>
         {/* Altura mínima moderada (no 100vh): deja ver la siguiente sección; el texto nunca se recorta. */}
         <div className="relative md:flex md:min-h-[min(600px,calc(100svh-11rem))] md:items-end md:p-8 lg:p-10">
-          <div className="bg-(--color-surface) p-6 md:max-w-[560px] md:rounded-2xl md:p-8 md:shadow-lg lg:p-10">
+          {/* Escritorio: panel oscuro casi transparente y texto blanco; la foto se ve sin perder contraste. */}
+          <div className="bg-(--color-surface) p-6 md:max-w-[560px] md:rounded-2xl md:border md:border-white/15 md:bg-black/35 md:p-8 md:shadow-lg md:backdrop-blur-[3px] lg:p-10">
             {/* El logo ya incluye el nombre ("Proyecto Engaro"); su alt lo da a lectores de pantalla. */}
-            <Image src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} sizes="96px" className="h-20 w-auto md:h-24" />
-            <h1 id="inicio-titulo" className="mt-5 text-[40px] leading-[1.05] font-semibold tracking-tight text-(--color-text) [font-family:inherit] md:text-5xl lg:text-6xl">
+            <Image src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} sizes="96px" className="h-20 w-auto md:h-24 md:rounded-xl md:bg-white/90 md:p-2" />
+            <h1 id="inicio-titulo" className="mt-5 text-[40px] leading-[1.05] font-semibold tracking-tight text-(--color-text) [font-family:inherit] md:text-5xl md:text-white lg:text-6xl">
               {/* Un solo nombre accesible; las palabras animadas quedan ocultas a lectores de pantalla. */}
               <span className="sr-only">{titleLines.join(" ")}</span>
               <span aria-hidden>
@@ -190,7 +191,7 @@ function Hero({ logo, titleLines, intro, photo, videoSrc }: HeroProps) {
                 ))}
               </span>
             </h1>
-            <p className="mt-5 text-lg leading-relaxed text-(--color-text-muted)">{intro}</p>
+            <p className="mt-5 text-lg leading-relaxed text-(--color-text-muted) md:text-white/90">{intro}</p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Link href={joinCta.href} className={cn(buttonVariants({ size: "lg" }), "rounded-full px-6")}>
                 Únete al equipo
