@@ -1,0 +1,233 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+/* Paleta oficial con sus tokens semánticos (--color-text, --color-surface…).
+   Sus --color-* coinciden en valor con los de @theme más abajo, así que no hay conflicto. */
+@import "../../design/colors.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-display);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-gold-text: var(--gold-text);
+  --color-gold-soft: var(--gold-soft);
+  --color-petroleum: var(--petroleum);
+  --color-turquoise-bright: var(--engaro-turquoise-bright);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-raised: var(--ink-raised);
+  --color-link: var(--link);
+  --color-link-hover: var(--link-hover);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Paleta oficial: design/color-palette.md y design/colors.css (contrastes verificados allí).
+   Se mapea a los nombres de shadcn; no se importa colors.css directo porque sus
+   nombres --color-* chocan con los de @theme de Tailwind. */
+:root {
+  color-scheme: light;
+  --engaro-petroleum: #064957;
+  --engaro-turquoise: #087f8c;
+  --engaro-turquoise-bright: #35b6c5;
+  --engaro-turquoise-soft: #e1f2f2;
+  --engaro-gold: #c99a3b;
+  --engaro-gold-dark: #795719;
+  --engaro-gold-soft: #f6ecd5;
+
+  --background: #f6f8f7;
+  --foreground: #172f35;
+  --card: #ffffff;
+  --card-foreground: #172f35;
+  --popover: #ffffff;
+  --popover-foreground: #172f35;
+  /* Turquesa como texto solo en tamaño grande (4.45:1 sobre el fondo); en texto normal usar --link. */
+  --primary: var(--engaro-turquoise);
+  --primary-hover: #066976;
+  --primary-active: var(--engaro-petroleum);
+  --primary-foreground: #ffffff;
+  --secondary: var(--engaro-turquoise-soft);
+  --secondary-foreground: #172f35;
+  --muted: var(--engaro-turquoise-soft);
+  --muted-foreground: #52676b;
+  /* shadcn usa --accent para resaltar menús; el dorado de marca va en --gold. */
+  --accent: var(--engaro-turquoise-soft);
+  --accent-foreground: #172f35;
+  --gold: var(--engaro-gold);
+  --gold-foreground: #172f35;
+  --gold-text: var(--engaro-gold-dark);
+  --gold-soft: var(--engaro-gold-soft);
+  --petroleum: var(--engaro-petroleum);
+  --link: #066976;
+  --link-hover: var(--engaro-petroleum);
+  --destructive: #b33a32;
+  --success: #2e6f46;
+  --warning: #8a5d10;
+  --info: #246a8a;
+  --border: #cbd8d8; /* decorativo */
+  --input: #748b8e; /* borde visible de campos, 3.38:1 */
+  --ring: var(--engaro-petroleum); /* foco */
+  --chart-1: var(--engaro-turquoise);
+  --chart-2: var(--engaro-petroleum);
+  --chart-3: var(--engaro-gold);
+  --chart-4: var(--engaro-turquoise-bright);
+  --chart-5: var(--engaro-gold-dark);
+  --radius: 0.625rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #172f35;
+  --sidebar-primary: var(--engaro-turquoise);
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: var(--engaro-turquoise-soft);
+  --sidebar-accent-foreground: #172f35;
+  --sidebar-border: #cbd8d8;
+  --sidebar-ring: var(--engaro-petroleum);
+
+  /* Sección oscura "Sobre el club" (About 9): monocromática por pedido del cliente. */
+  --ink: #0a0a0a;
+  --ink-raised: #1f1f1f;
+  --ink-muted: #a1a1a1; /* 7.66:1 sobre --ink */
+}
+
+/* En superficies oscuras (p. ej. footer petróleo): foco blanco. No es un tema oscuro. */
+.surface-dark {
+  --ring: #ffffff;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1, h2, h3 {
+    @apply font-heading tracking-wide;
+  }
+  a, [role="link"] {
+    cursor: pointer;
+  }
+  /* Foco: contorno de 3 px con 3 px de separación (design/color-palette.md). */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  /* Enlaces dentro de texto: subrayados, no solo color. */
+  :is(p, li) a:not([class]) {
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  :is(p, li) a:not([class]):hover {
+    color: var(--link-hover);
+  }
+}
+
+/* Con movimiento reducido se muestra el estado final, sin animación. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* Animaciones ligadas al scroll (CSS nativo). Sin soporte o con movimiento reducido,
+   todo se ve completo y quieto: el contenido nunca depende de la animación. */
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(1.5rem); }
+}
+@keyframes grow-y {
+  from { transform: scaleY(0); }
+}
+@keyframes dot-on {
+  from { border-color: var(--input); }
+}
+.scroll-progress {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .scroll-reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+    /* view(block 50%): la "ventana" es la línea central de la pantalla. */
+    .scroll-progress {
+      display: block;
+      transform-origin: top;
+      animation: grow-y linear both;
+      animation-timeline: view(block 50%);
+      animation-range: cover 0% cover 100%;
+    }
+    .scroll-dot {
+      animation: dot-on linear both;
+      animation-timeline: view(block 50%);
+      animation-range: cover 0% cover 2%;
+    }
+  }
+}
+
+/* Título del hero (Staggered Text): entrada breve por palabras, una sola vez y solo CSS, así que
+   no depende de JavaScript. Con movimiento reducido el título queda estático y completo. */
+.stagger-word {
+  display: inline-block;
+}
+@keyframes word-in {
+  from { opacity: 0; transform: translateY(0.35em); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stagger-word {
+    animation: word-in 450ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}

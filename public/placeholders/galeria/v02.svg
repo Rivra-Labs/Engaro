@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <rect width="1280" height="720" fill="#E1F2F2"/>
+  <path d="M0 540 C 384 396, 704 684, 1280 432" fill="none" stroke="#087F8C" stroke-width="22" stroke-linecap="round" stroke-dasharray="1 72"/>
+  <text x="45" y="90" fill="#087F8C" font-family="system-ui, sans-serif" font-size="45" font-weight="600" letter-spacing="3">VIDEO DE EJEMPLO</text>
+  <text x="45" y="148" fill="#087F8C" font-family="system-ui, sans-serif" font-size="31">1280 x 720</text>
+</svg>
