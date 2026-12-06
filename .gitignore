@@ -42,3 +42,6 @@ next-env.d.ts
 
 # capturas de scripts/shots.mjs
 /shots/
+
+# material original sin procesar (fotos fuente)
+/material/

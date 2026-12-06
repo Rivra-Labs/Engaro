@@ -30,7 +30,7 @@ test("resultados: filtros combinados y sin atletas retirados (RF-04, RN-02)", as
 
 test("eventos: próximos/pasados y participantes publicados (RF-06)", async () => {
   const { upcoming, past } = await getEvents(new Date("2026-12-05T12:00:00-06:00"));
-  assert.deepEqual(upcoming.map((e) => e.slug), ["carrera-navidena-2026", "entrenamiento-largo", "medio-maraton-cancun-2027"]);
+  assert.deepEqual(upcoming.map((e) => e.slug), ["carrera-del-pavito-2026", "carrera-navidena-2026", "entrenamiento-largo", "medio-maraton-cancun-2027"]);
   assert.deepEqual(past.map((e) => e.slug), ["10k-noviembre-2026"]);
   const ev = await getEvent("carrera-navidena-2026");
   // Sin retirados, borradores ni slugs inexistentes, en el orden de los datos.
@@ -56,7 +56,7 @@ test("patrocinadores por nivel: orden explícito, sin vacíos, borradores ni niv
 });
 
 test("portada: atletas destacados solo publicados", async () => {
-  assert.deepEqual((await getFeaturedAthletes()).map((a) => a.slug), ["ana-ejemplo", "luis-ejemplo", "sofia-ejemplo", "diego-ejemplo", "paula-ejemplo"]);
+  assert.deepEqual((await getFeaturedAthletes()).map((a) => a.slug), ["alan-can", "jesus", "ana-ejemplo", "luis-ejemplo", "sofia-ejemplo", "diego-ejemplo", "paula-ejemplo"]);
 });
 
 test("portada: cifras de la temporada más reciente, con corte y ceros reales", async () => {

@@ -110,7 +110,11 @@ export function EventDetail({
           </p>
 
           {photo && (
-            <div className="relative aspect-[3/2] overflow-hidden rounded-2xl bg-(--color-highlight) lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:self-start">
+            // Proporción real de la imagen: un cartel vertical se ve completo, sin recortes.
+            <div
+              style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
+              className="relative overflow-hidden rounded-2xl bg-(--color-highlight) lg:col-span-7 lg:col-start-6 lg:row-span-2 lg:row-start-1 lg:self-start"
+            >
               <Image src={photo.src} alt={photo.alt} fill priority sizes="(min-width: 1024px) 58vw, 100vw" className="object-cover" />
             </div>
           )}

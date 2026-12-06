@@ -10,10 +10,9 @@ export const team: TeamInfo = {
     emblem: { src: asset("/brand/engaro-emblem.webp"), alt: "Emblema de Engaro", width: 161, height: 128 },
   },
   hero: {
-    // shortcut: foto de ejemplo hasta recibir la oficial del club (P-09).
     titleLines: ["Corremos juntos.", "Llegamos más lejos."],
     intro: "Somos Engaro: un equipo que comparte entrenamientos, retos y la pasión por correr.",
-    photo: { src: asset("/placeholders/galeria/g05.svg"), alt: "Ilustración de ejemplo de una rodada por las calles del centro; no es una foto del club", width: 1600, height: 900 },
+    photo: { src: asset("/images/hero/entrenamiento-nocturno.webp"), alt: "Integrantes de Proyecto Engaro en la pista después de un entrenamiento nocturno", width: 1600, height: 1200 },
     videoSrc: undefined, // p. ej. asset("/video/hero.mp4")
   },
   history: "Engaro nació en Calkiní como un grupo de amigos que salía a correr al amanecer. Hoy es un equipo que entrena y compite en toda la península.",
@@ -28,8 +27,8 @@ export const team: TeamInfo = {
     titleLines: ["Corremos por nosotros.", "Avanzamos juntos."],
     description:
       "Somos una comunidad que comparte kilómetros, madrugadas y ganas de superarse. Entrenamos juntos, a nuestro ritmo, para llegar más lejos dentro y fuera de la ruta.",
-    imageSrc: undefined, // p. ej. asset("/images/club-amanecer.webp")
-    imageAlt: "Grupo de corredores entrenando juntos al amanecer en una ruta urbana",
+    imageSrc: asset("/images/club/grupo-entrenamiento.webp"),
+    imageAlt: "Integrantes del club sentados en la grada después de un entrenamiento nocturno",
     videoUrl: undefined, // p. ej. "https://www.youtube-nocookie.com/embed/ID_DEL_VIDEO"
     videoLabel: "Conoce al club",
     videoDuration: "3 min",
@@ -47,15 +46,16 @@ export const team: TeamInfo = {
     { year: 2025, title: "Primer podio en medio maratón", description: "Una atleta del equipo sube al podio de su categoría en un medio maratón regional." },
   ],
   coach: {
-    name: "Entrenador de ejemplo",
+    name: "Enrique Garcia",
     role: "Entrenador en jefe",
+    photo: { src: asset("/images/entrenador/enrique-garcia-retrato.webp"), alt: "Enrique Garcia durante una carrera", width: 480, height: 480 },
     bio: "Biografía de ejemplo: corredor de fondo con más de diez años de experiencia, dedicado a formar atletas en Calkiní.",
     stats: [
       { value: "10+", label: "Años entrenando" },
       { value: "40", label: "Atletas formados" },
       { value: "60", label: "Competencias" },
     ],
-    followUrl: "https://facebook.com/",
+    followUrl: "https://www.facebook.com/profile.php?id=100012250202529",
     career: [
       { company: "Engaro", role: "Entrenador en jefe", location: "Calkiní, Campeche", period: "2019 – hoy", description: "Planifica los entrenamientos semanales, prepara a cada atleta para sus competencias y acompaña al equipo en carrera." },
       { company: "Club deportivo de ejemplo", role: "Entrenador auxiliar", location: "Campeche, Campeche", period: "2015 – 2019", description: "Diseñó planes de medio fondo y coordinó los entrenamientos de pista del grupo juvenil." },
@@ -65,7 +65,7 @@ export const team: TeamInfo = {
   contact: {
     email: "contacto@example.com",
     address: "Calkiní, Campeche, México",
-    socials: [{ label: "Facebook", url: "https://facebook.com/" }],
+    socials: [{ label: "Facebook", url: "https://www.facebook.com/profile.php?id=61568580668858" }],
   },
   trainingSchedule: [
     { place: "Unidad deportiva", days: "Lunes, miércoles y viernes", time: "6:00" },
@@ -88,6 +88,9 @@ export const team: TeamInfo = {
 // Diego no tiene marcas ni preparaciones y Marta solo una marca: prueban los estados vacíos del perfil.
 const D = { personalBests: [], preparations: [] };
 export const athletes: Athlete[] = [
+  // Nombre y foto reales; marcas, especialidad y objetivos pendientes.
+  { slug: "alan-can", featured: true, name: "Alan Can", photo: { src: asset("/images/atletas/alan-can.webp"), alt: "Alan Can con su medalla después de una carrera en Campeche", width: 1200, height: 1600 }, specialties: ["10k"], category: "libre", status: "published", description: "Corredor de Proyecto Engaro. Pronto compartiremos sus marcas y objetivos.", ...D },
+  { slug: "jesus", featured: true, name: "Jesús", photo: { src: asset("/images/atletas/jesus.webp"), alt: "Jesús sonriendo con su medalla junto al arco de salida", width: 1066, height: 1600 }, specialties: ["10k"], category: "libre", status: "published", description: "Corredor de Proyecto Engaro. Pronto compartiremos sus marcas y objetivos.", ...D },
   {
     slug: "ana-ejemplo", featured: true, name: "Ana Ejemplo", specialties: ["10k", "21k"], category: "libre", status: "published",
     currentGoal: "Preparando mi próximo medio maratón",
@@ -132,8 +135,6 @@ export const athletes: Athlete[] = [
     personalBests: [{ id: "marta-5k", eventLabel: "5 km", distanceMeters: 5000, timeSeconds: 1530 }],
     preparations: [],
   },
-  { slug: "jorge-ejemplo", name: "Jorge Ejemplo", specialties: ["42k"], category: "veteranos", status: "published", currentGoal: "Correr un maratón en cada estado de la península", description: "Llevo más de veinte años corriendo y sigo disfrutando cada salida.", ...D },
-  { slug: "elena-ejemplo", name: "Elena Ejemplo", specialties: ["10k", "trail"], category: "master", status: "published", currentGoal: "Volver a competir tras una lesión", description: "Alterno el asfalto con los senderos y vuelvo poco a poco a competir.", ...D },
   { slug: "raul-ejemplo", name: "Raúl Ejemplo", specialties: ["21k"], category: "veteranos", status: "published", description: "El medio maratón es mi distancia favorita.", ...D },
   { slug: "paula-ejemplo", featured: true, name: "Paula Ejemplo", specialties: ["10k"], category: "libre", status: "published", currentGoal: "Subir al podio de mi categoría", description: "Entreno en el club desde su primera temporada.", ...D },
   { slug: "borrador-ejemplo", featured: true, name: "Borrador Ejemplo", specialties: ["10k"], category: "libre", status: "draft", description: "", ...D },
@@ -245,6 +246,20 @@ Más información en la [página del organizador](https://example.com/inscripcio
     startsAt: "2027-02-14T06:00:00-05:00", timeZone: "America/Cancun", locationName: "Zona hotelera (ejemplo)",
     participantSlugs: ["luis-ejemplo"], registrationUrl: "https://usuario:clave@example.com/inscripcion",
   },
+  {
+    slug: "carrera-del-pavito-2026", name: "Carrera del Pavito", kind: "competencia", status: "published",
+    startsAt: "2026-12-13T08:30:00-06:00", timeZone: "America/Merida",
+    photo: { src: asset("/images/eventos/carrera-del-pavito.webp"), alt: "Cartel de la Carrera del Pavito: 13 de diciembre, salida a las 8:30 a.m. y categorías infantiles de 4 a 14 años", width: 1280, height: 1600 },
+    description: `Carrera infantil de la XXXIV Carrera del Pavo CUME, organizada por Eventos Volaré.
+
+- Salida: 8:30 a.m.
+- Huevitos: 4 a 5 años.
+- Polluelos: 6 a 8 años.
+- Pavitos: 9 a 11 años.
+- Pavitos en fuga: 12 a 14 años.`,
+    participantSlugs: [],
+    registrationUrl: "https://eventosvolare.com",
+  },
   { slug: "evento-borrador", name: "Evento en borrador", kind: "actividad", status: "draft", startsAt: "2027-03-01", participantSlugs: [] },
 ];
 
@@ -253,7 +268,15 @@ Más información en la [página del organizador](https://example.com/inscripcio
 // Los ids de YouTube son ficticios: el reproductor mostrará "video no disponible".
 const pic = (n: string, w: number, h: number, alt: string) => ({ src: asset(`/placeholders/galeria/${n}.svg`), alt, width: w, height: h });
 const M = { athleteSlugs: [] as string[], status: "published" as const };
+// Fotos reales del club. shortcut: sin fecha exacta usan la fecha en que se agregaron (2026-12-06); corregir cuando se conozca.
+const real = (path: string, w: number, h: number, alt: string) => ({ src: asset(`/images/${path}.webp`), alt, width: w, height: h });
 export const media: Media[] = [
+  { ...M, id: "r01", type: "photo", date: "2026-12-06", season: 2026, image: real("galeria/posada-2026", 1260, 974, "Foto grupal de la Posada Proyecto EnGaRo 2026") },
+  { ...M, id: "r02", type: "photo", date: "2026-12-06", season: 2026, image: real("hero/entrenamiento-nocturno", 1600, 1200, "Integrantes del club en la pista después de un entrenamiento nocturno") },
+  { ...M, id: "r03", type: "photo", date: "2026-12-06", season: 2026, image: real("galeria/podio", 1600, 900, "Corredores en el podio de una carrera en Yucatán con los brazos en alto") },
+  { ...M, id: "r04", type: "photo", date: "2026-12-06", season: 2026, athleteSlugs: ["jesus"], image: real("galeria/jesus-pista", 1600, 1588, "Jesús entrenando de noche en la pista") },
+  { ...M, id: "r05", type: "photo", date: "2026-12-06", season: 2026, image: real("club/grupo-entrenamiento", 1600, 1200, "Integrantes del club sentados en la grada después de entrenar") },
+  { ...M, id: "r06", type: "photo", date: "2026-12-06", season: 2026, image: real("entrenador/enrique-garcia", 1260, 1250, "El entrenador Enrique Garcia corriendo por una calle empedrada") },
   { ...M, id: "m01", type: "photo", date: "2026-11-15", eventSlug: "10k-noviembre-2026", season: 2026, image: pic("g01", 1200, 800, "Ejemplo: grupo del club en la salida del 10K"), credit: "Ilustración de ejemplo" },
   { ...M, id: "m02", type: "photo", date: "2026-11-15", eventSlug: "10k-noviembre-2026", season: 2026, image: pic("g02", 800, 1200, "Ejemplo: corredora cruzando la meta con los brazos en alto") },
   { ...M, id: "m03", type: "video", provider: "youtube", youtubeId: "ejemplo0001", date: "2026-11-15", eventSlug: "10k-noviembre-2026", season: 2026, title: "Ejemplo: resumen en video del 10K", poster: pic("v01", 1280, 720, "Ejemplo: resumen en video del 10K") },
